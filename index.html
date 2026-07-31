@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr" class="h-full bg-slate-950">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Softy Pro Elite - Ultimate Restaurant System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        softy: {
+                            400: '#f472b6',
+                            500: '#ec4899', // Primary Pink
+                            600: '#db2777',
+                            900: '#831843'
+                        },
+                        dark: '#020617'
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'Cairo', 'sans-serif']
+                    },
+                    animation: {
+                        'gradient-x': 'gradient-x 3s ease infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'glow-pulse': 'glow-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite'
+                    },
+                    keyframes: {
+                        'gradient-x': {
+                            '0%, 100%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'left center'
+                            },
+                            '50%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'right center'
+                            }
+                        },
+                        'float': {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' }
+                        },
+                        'glow-pulse': {
+                            '0%, 100%': { boxShadow: '0 0 15px rgba(236, 72, 153, 0.4)' },
+                            '50%': { boxShadow: '0 0 30px rgba(236, 72, 153, 0.8)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        [x-cloak] { display: none !important; }
+        .glass-panel { 
+            background: rgba(15, 23, 42, 0.6); 
+            backdrop-filter: blur(16px); 
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05); 
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .chart-wrapper { position: relative; width: 100%; height: 250px; }
+        
+        /* Dynamic Motion Button Styles */
+        .btn-motion {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .btn-motion::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+            transform: rotate(45deg) translateY(-100%);
+            transition: all 0.6s ease;
+        }
+        .btn-motion:hover::after {
+            transform: rotate(45deg) translateY(100%);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-white min-h-screen flex flex-col bg-slate-950 overflow-x-hidden selection:bg-softy-500 selection:text-white" 
+      x-data="softyElite()" 
+      :dir="lang === 'ar' ? 'rtl' : 'ltr'">
+
+    <!-- ROLE SWITCHER (For Demo Purposes) -->
+    <div class="fixed top-2 left-1/2 -translate-x-1/2 z-[100] flex gap-1 p-1.5 glass-panel rounded-full shadow-[0_0_20px_rgba(0,0,0,0.5)]">
+        <button @click="role = 'customer'" :class="role === 'customer' ? 'bg-softy-500 text-white shadow-lg shadow-softy-500/50' : 'text-slate-400'" class="px-4 py-1.5 rounded-full text-[10px] font-black uppercase transition-all">Client</button>
+        <button @click="role = 'staff'" :class="role === 'staff' ? 'bg-white text-softy-600 shadow-lg' : 'text-slate-400'" class="px-4 py-1.5 rounded-full text-[10px] font-black uppercase transition-all">Kitchen</button>
+        <button @click="role = 'admin'" :class="role === 'admin' ? 'bg-softy-400 text-slate-950 shadow-lg shadow-softy-400/50' : 'text-slate-400'" class="px-4 py-1.5 rounded-full text-[10px] font-black uppercase transition-all">Admin</button>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div class="flex-1 flex flex-col max-w-md mx-auto w-full bg-slate-950 border-x border-white/5 relative shadow-2xl">
+        
+        <!-- ========================================== -->
+        <!-- 1. CUSTOMER INTERFACE (The Smart Menu)     -->
+        <!-- ========================================== -->
+        <div x-show="role === 'customer'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" class="flex flex-col h-full relative">
+            
+            <!-- Navbar -->
+            <header class="px-6 pt-12 pb-4 flex justify-between items-center z-10 relative bg-gradient-to-b from-slate-950 via-slate-950 to-transparent">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-softy-400 to-softy-600 flex items-center justify-center shadow-lg shadow-softy-500/30 animate-float">
+                        <span class="text-white font-black text-xl">S</span>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-black tracking-tighter text-white leading-none">SOFTY</h1>
+                        <p class="text-[9px] font-bold text-softy-400 uppercase tracking-[0.2em] mt-0.5" x-text="lang === 'fr' ? 'Smart Dining' : 'مطعم ذكي'"></p>
+                    </div>
+                </div>
+                <button @click="toggleLang()" class="glass-panel px-3 py-1.5 rounded-xl text-[10px] font-black text-white hover:border-softy-500 transition-colors flex items-center gap-1">
+                    <span x-text="lang === 'fr' ? 'AR' : 'FR'"></span> 🌐
+                </button>
+            </header>
+
+            <!-- Dynamic Photo Slider -->
+            <div class="px-6 mt-2 relative z-0">
+                <div class="w-full h-48 rounded-[2rem] overflow-hidden relative shadow-2xl shadow-softy-500/10 border border-white/10" 
+                     x-data="{ activeSlide: 0, interval: null }" 
+                     x-init="interval = setInterval(() => activeSlide = (activeSlide + 1) % 3, 3500)">
+                    
+                    <!-- Slides -->
+                    <template x-for="(slide, index) in slides" :key="index">
+                        <div x-show="activeSlide === index" 
+                             x-transition:enter="transition ease-out duration-700" 
+                             x-transition:enter-start="opacity-0 scale-105" 
+                             x-transition:enter-end="opacity-100 scale-100" 
+                             x-transition:leave="transition ease-in duration-700" 
+                             x-transition:leave-start="opacity-100" 
+                             x-transition:leave-end="opacity-0" 
+                             class="absolute inset-0">
+                            <img :src="slide.img" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent"></div>
+                            <div class="absolute bottom-4 left-4 right-4">
+                                <span class="bg-softy-500 text-white text-[8px] font-black px-2 py-1 rounded-md uppercase tracking-wider mb-1 inline-block" x-text="slide.badge"></span>
+                                <h3 class="text-lg font-black text-white leading-tight" x-text="lang === 'fr' ? slide.titleFr : slide.titleAr"></h3>
+                            </div>
+                        </div>
+                    </template>
+                    
+                    <!-- Indicators -->
+                    <div class="absolute bottom-2 right-4 flex gap-1">
+                        <template x-for="i in 3" :key="i">
+                            <div class="h-1 rounded-full transition-all duration-300" :class="activeSlide === (i-1) ? 'w-4 bg-softy-500' : 'w-1 bg-white/30'"></div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="mt-6 px-6">
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+                    <template x-for="cat in categories" :key="cat.id">
+                        <button @click="activeCat = cat.id" 
+                                :class="activeCat === cat.id ? 'bg-softy-500 text-white shadow-lg shadow-softy-500/30 font-black' : 'glass-panel text-slate-300 font-bold hover:bg-slate-800'" 
+                                class="px-5 py-2.5 rounded-2xl text-[11px] whitespace-nowrap transition-all duration-300 border border-transparent" 
+                                x-text="lang === 'fr' ? cat.fr : cat.ar"></button>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <main class="flex-1 px-6 mt-4 pb-32 overflow-y-auto no-scrollbar">
+                <div class="space-y-4">
+                    <template x-for="item in filteredItems" :key="item.id">
+                        <div class="glass-panel rounded-3xl p-3 flex gap-4 hover:border-softy-500/50 transition-all duration-300 cursor-pointer group relative overflow-hidden" @click="openItem(item)">
+                            
+                            <!-- Hover Light Effect -->
+                            <div class="absolute inset-0 bg-gradient-to-r from-softy-500/0 via-softy-500/10 to-softy-500/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 ease-in-out"></div>
+
+                            <div class="w-24 h-24 rounded-2xl bg-slate-900 overflow-hidden relative z-10 shadow-inner">
+                                <img :src="item.img" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                <template x-if="item.hot">
+                                    <span class="absolute top-1 left-1 bg-white text-softy-600 text-[8px] font-black px-1.5 py-0.5 rounded uppercase shadow-md">HOT 🔥</span>
+                                </template>
+                            </div>
+                            
+                            <div class="flex-1 flex flex-col justify-between py-1 z-10">
+                                <div>
+                                    <h3 class="text-sm font-black text-white group-hover:text-softy-400 transition-colors" x-text="lang === 'fr' ? item.nameFr : item.nameAr"></h3>
+                                    <p class="text-[10px] text-slate-400 mt-1 line-clamp-2 leading-relaxed" x-text="lang === 'fr' ? item.descFr : item.descAr"></p>
+                                </div>
+                                <div class="flex justify-between items-center mt-2">
+                                    <span class="text-sm font-black text-white bg-slate-900 px-2 py-1 rounded-lg border border-white/5" x-text="item.price + ' DA'"></span>
+                                    <div class="w-8 h-8 rounded-full bg-softy-500/20 flex items-center justify-center text-softy-400 group-hover:bg-softy-500 group-hover:text-white transition-all shadow-[0_0_10px_rgba(236,72,153,0)] group-hover:shadow-[0_0_15px_rgba(236,72,153,0.5)]">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Iqtirah (Feedback) Trigger -->
+                <div class="mt-8 glass-panel rounded-3xl p-5 border border-softy-500/20 text-center relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 w-16 h-16 bg-softy-500/20 rounded-full blur-xl"></div>
+                    <span class="text-2xl block mb-2">💬</span>
+                    <h4 class="text-xs font-black text-white" x-text="lang === 'fr' ? 'Un avis ou une suggestion ?' : 'عندك رأي أو اقتراح؟'"></h4>
+                    <p class="text-[10px] text-slate-400 mt-1 mb-4" x-text="lang === 'fr' ? 'Aidez-nous à nous améliorer. C\'est 100% anonyme.' : 'رأيك يهمنا ويوصل مباشرة للإدارة (سري تماماً).'"></p>
+                    <button @click="showFeedback = true" class="bg-white text-softy-600 text-[10px] font-black px-6 py-2.5 rounded-xl transition-transform active:scale-95 shadow-lg shadow-white/10 uppercase" x-text="lang === 'fr' ? 'Laisser un Iqtirah' : 'أرسل اقتراحك الآن'"></button>
+                </div>
+            </main>
+
+            <!-- Floating Cart CTA (Glowing) -->
+            <div x-show="cart.length > 0" x-transition class="fixed bottom-6 left-0 right-0 max-w-md mx-auto px-6 z-40">
+                <button @click="showCart = true" class="w-full btn-motion bg-gradient-to-r from-softy-500 to-softy-600 text-white font-black p-4 rounded-[2rem] animate-glow-pulse flex items-center justify-between shadow-2xl">
+                    <div class="flex items-center gap-3 relative z-10">
+                        <span class="bg-white text-softy-600 text-xs w-7 h-7 rounded-full flex items-center justify-center font-black shadow-inner" x-text="cart.length"></span>
+                        <span class="text-xs uppercase tracking-widest text-white/90" x-text="lang === 'fr' ? 'Valider la commande' : 'تأكيد الطلبية'"></span>
+                    </div>
+                    <span class="text-base font-black relative z-10 bg-white/20 px-3 py-1 rounded-xl" x-text="cartTotal + ' DA'"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 2. KITCHEN INTERFACE (KDS - Advanced)      -->
+        <!-- ========================================== -->
+        <div x-show="role === 'staff'" x-transition class="flex flex-col h-full bg-slate-950">
+            <header class="p-6 pb-4 border-b border-white/10 bg-slate-900/80 backdrop-blur-md">
+                <div class="flex justify-between items-end mb-4">
+                    <div>
+                        <h2 class="text-xl font-black text-white flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-softy-500 animate-pulse"></span>
+                            KITCHEN HUB
+                        </h2>
+                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">Live Order Stream</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-3xl font-black text-white staff-timer tracking-tighter" x-text="currentTime"></span>
+                    </div>
+                </div>
+                <!-- Kitchen Quick Stats -->
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-slate-950 rounded-xl p-2 text-center border border-white/5">
+                        <p class="text-[9px] text-slate-500 font-bold uppercase">Total</p>
+                        <p class="text-sm font-black text-white" x-text="activeOrders.length"></p>
+                    </div>
+                    <div class="bg-softy-500/10 rounded-xl p-2 text-center border border-softy-500/30">
+                        <p class="text-[9px] text-softy-400 font-bold uppercase">Pending</p>
+                        <p class="text-sm font-black text-softy-400" x-text="activeOrders.filter(o => o.status === 'pending').length"></p>
+                    </div>
+                    <div class="bg-emerald-500/10 rounded-xl p-2 text-center border border-emerald-500/30">
+                        <p class="text-[9px] text-emerald-400 font-bold uppercase">Ready</p>
+                        <p class="text-sm font-black text-emerald-400" x-text="activeOrders.filter(o => o.status === 'ready').length"></p>
+                    </div>
+                </div>
+            </header>
+
+            <main class="p-4 space-y-4 flex-1 overflow-y-auto no-scrollbar">
+                <template x-for="order in activeOrders" :key="order.code">
+                    <div class="glass-panel border-l-4 rounded-2xl p-4 transition-all duration-300 relative overflow-hidden" 
+                         :class="order.status === 'pending' ? 'border-softy-500 shadow-[0_0_15px_rgba(236,72,153,0.15)]' : 'border-emerald-500 opacity-60'">
+                        
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <!-- Unique Gen Code -->
+                                <span class="text-lg font-black tracking-widest text-white" x-text="'#' + order.code"></span>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="px-2 py-0.5 rounded bg-slate-800 text-[9px] font-bold text-slate-300 uppercase" x-text="order.type"></span>
+                                    <span class="text-[10px] font-bold text-softy-400" x-text="order.time + ' ago'"></span>
+                                </div>
+                            </div>
+                            <span class="text-2xl" x-text="order.type === 'Dine-In' ? '🍽️' : '🛵'"></span>
+                        </div>
+                        
+                        <div class="space-y-2 mb-5 bg-slate-950/50 p-3 rounded-xl border border-white/5">
+                            <template x-for="line in order.items">
+                                <div>
+                                    <div class="flex justify-between text-sm font-bold text-white">
+                                        <span><span class="text-softy-400" x-text="line.qty + 'x '"></span> <span x-text="line.name"></span></span>
+                                    </div>
+                                    <template x-if="line.extras">
+                                        <p class="text-[10px] text-slate-400 mt-0.5 pl-4 border-l border-slate-700 ml-1" x-text="'+ ' + line.extras"></p>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                        
+                        <div class="flex gap-2 relative z-10">
+                            <button @click="updateOrder(order.code, 'ready')" x-show="order.status === 'pending'" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[10px] font-black py-3 rounded-xl uppercase tracking-widest transition-colors shadow-lg shadow-emerald-500/20">Mark Ready ✓</button>
+                            <button @click="updateOrder(order.code, 'pending')" x-show="order.status === 'ready'" class="flex-1 bg-slate-800 text-slate-400 text-[10px] font-black py-3 rounded-xl uppercase tracking-widest hover:text-white transition-colors">Undo</button>
+                        </div>
+                    </div>
+                </template>
+            </main>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 3. ADMIN INTERFACE (Dashboard & Iqtirahat) -->
+        <!-- ========================================== -->
+        <div x-show="role === 'admin'" x-transition class="flex flex-col h-full bg-slate-950 pb-10">
+            <header class="p-6 bg-gradient-to-br from-slate-900 to-slate-950 border-b border-softy-500/20">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center">
+                        <span class="text-softy-600 font-black text-sm">📈</span>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-black text-white leading-none">EXECUTIVE DASHBOARD</h2>
+                        <p class="text-[9px] text-softy-400 font-bold uppercase tracking-widest mt-1">Softy Business Intelligence</p>
+                    </div>
+                </div>
+            </header>
+
+            <main class="p-5 space-y-6 overflow-y-auto no-scrollbar">
+                <!-- KPI Grid -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="glass-panel p-4 rounded-3xl border border-white/5 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-16 h-16 bg-softy-500/10 rounded-bl-full"></div>
+                        <p class="text-[9px] text-slate-400 font-black uppercase tracking-wider">Chiffre d'Affaires</p>
+                        <p class="text-xl font-black text-white mt-1">142,500 <span class="text-[10px] text-emerald-400 font-bold">DA</span></p>
+                        <div class="mt-2 text-[8px] font-bold text-emerald-400 bg-emerald-400/10 inline-block px-1.5 py-0.5 rounded">↑ 14% vs Hier</div>
+                    </div>
+                    <div class="glass-panel p-4 rounded-3xl border border-white/5 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-16 h-16 bg-white/5 rounded-bl-full"></div>
+                        <p class="text-[9px] text-slate-400 font-black uppercase tracking-wider">Commandes (Tickets)</p>
+                        <p class="text-xl font-black text-white mt-1">128</p>
+                        <div class="mt-2 text-[8px] font-bold text-slate-400 bg-slate-800 inline-block px-1.5 py-0.5 rounded">Moy: 1,113 DA</div>
+                    </div>
+                </div>
+
+                <!-- Live Performance Chart -->
+                <div class="glass-panel p-4 rounded-[2rem] relative border border-white/5">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="text-[10px] font-black text-white uppercase tracking-widest">Activité / Heure</h4>
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Customer Feedback Portal (Iqtirahat) -->
+                <div>
+                    <div class="flex justify-between items-end mb-4 px-1">
+                        <div>
+                            <h4 class="text-sm font-black text-white">Boîte à Iqtirahat 📥</h4>
+                            <p class="text-[9px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">Retours Clients Directs</p>
+                        </div>
+                        <span class="bg-softy-500 text-white text-[9px] font-black px-2.5 py-1 rounded-full shadow-lg shadow-softy-500/40" x-text="feedbacks.length + ' Nouveaux'"></span>
+                    </div>
+                    <div class="space-y-3">
+                        <template x-for="f in feedbacks" :key="f.id">
+                            <div class="glass-panel p-4 rounded-2xl border-l-4" :class="f.type === 'complaint' ? 'border-rose-500' : 'border-emerald-500'">
+                                <div class="flex justify-between items-center mb-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-sm" x-text="f.type === 'complaint' ? '⚠️' : '💡'"></span>
+                                        <span class="text-[10px] font-black uppercase text-slate-300" x-text="f.type === 'complaint' ? 'Plainte' : 'Suggestion'"></span>
+                                    </div>
+                                    <span class="text-[8px] font-bold text-slate-500" x-text="f.date"></span>
+                                </div>
+                                <p class="text-[11px] text-slate-200 leading-relaxed font-medium" x-text="f.msg"></p>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODALS (Customer Facing)                   -->
+        <!-- ========================================== -->
+        
+        <!-- ITEM DETAIL & SMART UPSELL MODAL -->
+        <div x-show="showItemModal" x-cloak class="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/80 backdrop-blur-sm">
+            <div @click.away="showItemModal = false" x-transition:enter="transition ease-out duration-400 transform" x-transition:enter-start="translate-y-full" x-transition:enter-end="translate-y-0" x-transition:leave="transition ease-in duration-300 transform" x-transition:leave-start="translate-y-0" x-transition:leave-end="translate-y-full" class="bg-slate-900 w-full max-w-md rounded-t-[2.5rem] p-6 border-t border-softy-500/30 max-h-[90vh] overflow-y-auto shadow-[0_-10px_40px_rgba(236,72,153,0.1)]">
+                
+                <div class="w-12 h-1.5 bg-slate-700 rounded-full mx-auto mb-6"></div>
+                
+                <div class="flex gap-5 mb-6 items-center">
+                    <div class="w-28 h-28 rounded-3xl overflow-hidden shadow-2xl border border-white/10 flex-shrink-0">
+                        <img :src="selectedItem?.img" class="w-full h-full object-cover">
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-black text-white leading-tight mb-1" x-text="lang === 'fr' ? selectedItem?.nameFr : selectedItem?.nameAr"></h2>
+                        <span class="text-lg font-black text-softy-400 bg-softy-500/10 px-2 py-0.5 rounded-lg border border-softy-500/20" x-text="selectedItem?.price + ' DA'"></span>
+                    </div>
+                </div>
+
+                <!-- THE SMART UPSELL ENGINE -->
+                <div x-show="selectedItem?.smart" class="bg-gradient-to-br from-softy-900/40 to-slate-900 p-4 rounded-2xl border border-softy-500/30 mb-6 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-softy-500/10 blur-2xl rounded-full"></div>
+                    <div class="flex items-center gap-2 mb-3 relative z-10">
+                        <span class="text-sm">✨</span>
+                        <h4 class="text-[10px] font-black text-softy-400 uppercase tracking-widest" x-text="lang === 'fr' ? 'Recommandation du Chef' : 'اقتراح الشيف'"></h4>
+                    </div>
+                    <div class="flex items-center justify-between relative z-10">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-slate-950 border border-white/10 flex items-center justify-center text-lg">🍟</div>
+                            <div>
+                                <p class="text-xs font-bold text-white">Menu Combo (+Frites/Boisson)</p>
+                                <p class="text-[9px] text-slate-400 mt-0.5" x-text="lang === 'fr' ? 'Complétez votre repas.' : 'أكمل وجبتك بسعر أفضل.'"></p>
+                            </div>
+                        </div>
+                        <button @click="addSmartCombo()" class="bg-white hover:bg-slate-200 text-softy-600 text-[10px] font-black px-3 py-2 rounded-xl uppercase transition-colors shadow-lg">+350 DA</button>
+                    </div>
+                </div>
+
+                <!-- STANDARD CUSTOMIZATION -->
+                <div class="space-y-4 mb-8">
+                    <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest block" x-text="lang === 'fr' ? 'Personnalisez votre commande' : 'تخصيص الطلب'"></label>
+                    <template x-for="extra in extras" :key="extra.id">
+                        <label class="flex items-center justify-between bg-slate-950 p-4 rounded-2xl border border-white/5 hover:border-softy-500/50 cursor-pointer transition-colors group">
+                            <div class="flex items-center gap-3">
+                                <input type="checkbox" :value="extra" x-model="selectedExtras" class="w-5 h-5 rounded-lg accent-softy-500 bg-slate-800 border-none cursor-pointer">
+                                <span class="text-xs font-bold text-slate-200 group-hover:text-white transition-colors" x-text="lang === 'fr' ? extra.fr : extra.ar"></span>
+                            </div>
+                            <span class="text-[11px] font-black text-white bg-slate-800 px-2 py-1 rounded-lg group-hover:bg-softy-500/20 group-hover:text-softy-400 transition-colors" x-text="'+' + extra.price + ' DA'"></span>
+                        </label>
+                    </template>
+                </div>
+
+                <button @click="addToCart()" class="w-full btn-motion bg-white text-slate-950 font-black py-4 rounded-2xl shadow-xl active:scale-95 text-sm uppercase tracking-wider" x-text="lang === 'fr' ? 'Ajouter au panier' : 'إضافة إلى السلة'"></button>
+            </div>
+        </div>
+
+        <!-- CART & CHECKOUT MODAL -->
+        <div x-show="showCart" x-cloak class="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/90 backdrop-blur-md">
+            <div @click.away="showCart = false" class="bg-slate-900 w-full max-w-md rounded-t-[3rem] p-6 border-t border-softy-500/30 max-h-[90vh] flex flex-col">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-black text-white" x-text="lang === 'fr' ? 'Panier 🛒' : 'سلة الطلبات 🛒'"></h2>
+                    <button @click="showCart = false" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 font-bold">✕</button>
+                </div>
+                
+                <div class="space-y-3 overflow-y-auto flex-1 no-scrollbar mb-6">
+                    <template x-for="(cItem, idx) in cart" :key="idx">
+                        <div class="glass-panel p-3 rounded-2xl flex justify-between items-center">
+                            <div>
+                                <p class="font-bold text-sm text-white" x-text="cItem.name"></p>
+                                <p class="text-[10px] text-slate-400 mt-0.5" x-text="cItem.details"></p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-sm font-black text-softy-400" x-text="cItem.price + ' DA'"></span>
+                                <button @click="cart.splice(idx, 1)" class="text-rose-500 bg-rose-500/10 p-1.5 rounded-lg">✕</button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <div class="border-t border-white/10 pt-4 mt-auto">
+                    <div class="flex justify-between items-center mb-4 px-2">
+                        <span class="text-xs text-slate-400 font-bold uppercase tracking-widest" x-text="lang === 'fr' ? 'Total à payer' : 'المجموع الإجمالي'"></span>
+                        <span class="text-2xl font-black text-white" x-text="cartTotal + ' DA'"></span>
+                    </div>
+                    <button @click="checkoutWhatsApp()" class="w-full btn-motion bg-gradient-to-r from-emerald-500 to-emerald-600 text-white font-black py-4 rounded-2xl flex items-center justify-center gap-2 shadow-xl shadow-emerald-500/20 active:scale-95 text-xs uppercase tracking-wider">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.418-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964 1.003-3.588c-.608-1.042-.929-2.253-.929-3.513 0-5.46 4.438-9.898 9.898-9.898 5.46 0 9.898 4.438 9.898 9.898 0 5.462-4.439 9.898-9.898 9.898z"/></svg>
+                        <span x-text="lang === 'fr' ? 'Commander sur WhatsApp' : 'إرسال الطلب عبر واتساب'"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: ANONYMOUS FEEDBACK (Iqtirahat) -->
+        <div x-show="showFeedback" x-cloak class="fixed inset-0 z-[80] flex items-center justify-center p-6 bg-slate-950/90 backdrop-blur-md">
+            <div class="bg-slate-900 w-full max-w-sm rounded-[2rem] p-8 border border-white/10 shadow-2xl relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-32 h-32 bg-softy-500/20 rounded-full blur-3xl"></div>
+                
+                <div class="relative z-10">
+                    <div class="text-center mb-6">
+                        <span class="text-3xl block mb-2">📥</span>
+                        <h3 class="text-lg font-black text-white" x-text="lang === 'fr' ? 'Boîte à Iqtirahat' : 'صندوق الاقتراحات'"></h3>
+                        <p class="text-[10px] text-slate-400 mt-1" x-text="lang === 'fr' ? '100% Anonyme. Lu uniquement par la direction.' : '100% مجهول الهوية. تصل للإدارة مباشرة.'"></p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="flex gap-2">
+                            <button @click="fbType = 'suggestion'" :class="fbType === 'suggestion' ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-slate-950 text-slate-400 border border-white/10'" class="flex-1 py-2.5 rounded-xl text-[10px] uppercase transition-all">Iqtirah 💡</button>
+                            <button @click="fbType = 'complaint'" :class="fbType === 'complaint' ? 'bg-rose-500 text-white font-black' : 'bg-slate-950 text-slate-400 border border-white/10'" class="flex-1 py-2.5 rounded-xl text-[10px] uppercase transition-all">Plainte ⚠️</button>
+                        </div>
+                        <textarea x-model="fbMsg" class="w-full bg-slate-950 border border-white/10 rounded-xl p-4 text-xs h-28 focus:border-softy-500 transition-colors outline-none text-white resize-none" :placeholder="lang === 'fr' ? 'Exprimez-vous librement...' : 'اكتب رسالتك بكل حرية...'"></textarea>
+                        
+                        <div class="flex gap-2 pt-2">
+                            <button @click="showFeedback = false" class="flex-1 bg-slate-800 text-white font-bold py-3 rounded-xl text-xs uppercase" x-text="lang === 'fr' ? 'Annuler' : 'إلغاء'"></button>
+                            <button @click="submitFeedback()" class="flex-[2] bg-white text-slate-950 font-black py-3 rounded-xl text-xs uppercase shadow-lg" x-text="lang === 'fr' ? 'Envoyer' : 'إرسال'"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PERSISTENT FOOTER FOR CUSTOMER ROLE -->
+    <footer x-show="role === 'customer'" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-slate-950/90 backdrop-blur-xl border-t border-white/5 px-8 py-3 flex justify-between items-center z-30 pb-safe">
+        <div class="flex flex-col items-center opacity-40 hover:opacity-100 transition-opacity">
+            <span class="text-xl">🏠</span>
+            <span class="text-[8px] font-bold uppercase mt-1 tracking-wider">Home</span>
+        </div>
+        <div class="flex flex-col items-center text-softy-400 relative">
+            <span class="text-xl">🍔</span>
+            <span class="text-[8px] font-black uppercase mt-1 tracking-wider">Menu</span>
+            <div class="absolute -top-1 w-1 h-1 rounded-full bg-softy-400 shadow-[0_0_8px_rgba(244,114,182,1)]"></div>
+        </div>
+        <div class="flex flex-col items-center opacity-40 hover:opacity-100 transition-opacity">
+            <span class="text-xl">📍</span>
+            <span class="text-[8px] font-bold uppercase mt-1 tracking-wider">Info</span>
+        </div>
+    </footer>
+
+    <script>
+        function softyElite() {
+            return {
+                role: 'customer', // Default mode
+                lang: 'fr',
+                search: '',
+                activeCat: 'burger',
+                
+                // Modals & States
+                showItemModal: false,
+                showCart: false,
+                showFeedback: false,
+                selectedItem: null,
+                selectedExtras: [],
+                cart: [],
+                
+                // Feedback state
+                fbType: 'suggestion',
+                fbMsg: '',
+                
+                // Realtime Data
+                currentTime: '19:42',
+                
+                // Dynamic Data Arrays
+                slides: [
+                    { img: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=80', badge: 'New', titleFr: 'Biskra Fire Smash', titleAr: 'سماش بسكرة الحار' },
+                    { img: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=800&q=80', badge: 'Populaire', titleFr: 'Tacos XXL Mixte', titleAr: 'طاكوس XXL مشكل' },
+                    { img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80', badge: 'Fraicheur', titleFr: 'Mojito Menthe Fraiche', titleAr: 'موهيتو نعناع منعش' }
+                ],
+
+                categories: [
+                    { id: 'burger', fr: 'Smash Burgers', ar: 'سماش برجر' },
+                    { id: 'tacos', fr: 'Tacos French', ar: 'طاكوس' },
+                    { id: 'pizza', fr: 'Pizzas', ar: 'بيتزا' },
+                    { id: 'drinks', fr: 'Boissons', ar: 'مشروبات' }
+                ],
+
+                items: [
+                    { id: 1, category: 'burger', nameFr: 'The Softy Beast', nameAr: 'سوفتي بيست برجر', descFr: 'Double steak frais, cheddar affiné, sauce Softy secrète, oignons caramélisés.', descAr: 'دبل لحم طازج، شيدر معتق، صوص سوفتي السري، بصل مكرمل.', price: 850, img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400&q=80', smart: true, hot: true },
+                    { id: 2, category: 'burger', nameFr: 'Classic Cheese', nameAr: 'كلاسيك تشيز', descFr: 'Steak haché, cheddar, salade, tomate, oignons.', descAr: 'لحم مفروم، شيدر، سلطة، طماطم، بصل.', price: 600, img: 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=400&q=80', smart: true, hot: false },
+                    { id: 3, category: 'tacos', nameFr: 'Tacos Lyon Cordon Bleu', nameAr: 'طاكوس كوردون بلو', descFr: 'Cordon bleu, frites croustillantes, sauce fromagère maison.', descAr: 'كوردون بلو، بطاطس مقرمشة، صوص الجبن المنزلية.', price: 750, img: 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=400&q=80', smart: false, hot: true },
+                    { id: 4, category: 'drinks', nameFr: 'Hamoud Selecto Glacé', nameAr: 'حمود سيلكتو بارد', descFr: 'La boisson algérienne par excellence (33cl).', descAr: 'المشروب الجزائري الأصيل (33 مل).', price: 100, img: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=400&q=80', smart: false, hot: false }
+                ],
+
+                extras: [
+                    { id: 1, fr: 'Double Cheese (+100 DA)', ar: 'جبن إضافي (+100 دج)', price: 100 },
+                    { id: 2, fr: 'Sauce Algérienne (+50 DA)', ar: 'صوص جزائرية (+50 دج)', price: 50 },
+                    { id: 3, fr: 'Steak Supplémentaire (+250 DA)', ar: 'شريحة لحم إضافية (+250 دج)', price: 250 }
+                ],
+
+                // KDS Data with unique generated codes
+                activeOrders: [
+                    { code: 'SF-8492', type: 'Dine-In', time: '4m', status: 'pending', items: [{qty: 2, name: 'Softy Beast', extras: 'Sauce Algérienne'}, {qty: 2, name: 'Selecto'}] },
+                    { code: 'SF-8493', type: 'Delivery', time: '1m', status: 'pending', items: [{qty: 1, name: 'Tacos Lyon'}] },
+                    { code: 'SF-8488', type: 'Dine-In', time: '12m', status: 'ready', items: [{qty: 1, name: 'Classic Cheese'}] }
+                ],
+
+                feedbacks: [
+                    { id: 1, type: 'suggestion', date: '10:45', msg: 'Excellente idée le menu digital ! Ce serait top d\'ajouter des desserts.' },
+                    { id: 2, type: 'complaint', date: 'Hier', msg: 'Un peu d\'attente hier soir pour le tacos, mais très bon.' }
+                ],
+
+                get filteredItems() {
+                    return this.items.filter(i => 
+                        (this.activeCat === 'all' || i.category === this.activeCat) &&
+                        (i.nameFr.toLowerCase().includes(this.search.toLowerCase()) || i.nameAr.includes(this.search))
+                    );
+                },
+
+                toggleLang() {
+                    this.lang = this.lang === 'fr' ? 'ar' : 'fr';
+                },
+
+                openItem(item) {
+                    this.selectedItem = item;
+                    this.selectedExtras = [];
+                    this.showItemModal = true;
+                },
+
+                addToCart() {
+                    let total = this.selectedItem.price;
+                    let extraDetails = [];
+                    
+                    this.selectedExtras.forEach(e => {
+                        total += e.price;
+                        extraDetails.push(this.lang === 'fr' ? e.fr.split(' (')[0] : e.ar.split(' (')[0]);
+                    });
+
+                    this.cart.push({ 
+                        name: this.lang === 'fr' ? this.selectedItem.nameFr : this.selectedItem.nameAr, 
+                        price: total,
+                        details: extraDetails.length ? '+ ' + extraDetails.join(', ') : (this.lang === 'fr' ? 'Standard' : 'عادي')
+                    });
+                    
+                    this.showItemModal = false;
+                },
+
+                addSmartCombo() {
+                    // Instantly increases order value
+                    this.cart.push({ 
+                        name: this.lang === 'fr' ? 'Combo (Frites + Boisson)' : 'كومبو (بطاطس + مشروب)', 
+                        price: 350,
+                        details: 'Smart Upsell'
+                    });
+                    this.showItemModal = false;
+                },
+
+                get cartTotal() {
+                    return this.cart.reduce((sum, i) => sum + i.price, 0);
+                },
+
+                submitFeedback() {
+                    if(!this.fbMsg) return;
+                    this.feedbacks.unshift({
+                        id: Date.now(),
+                        type: this.fbType,
+                        date: 'Maintenant',
+                        msg: this.fbMsg
+                    });
+                    this.fbMsg = '';
+                    this.showFeedback = false;
+                    
+                    // Simple custom notification (No alerts)
+                    const notif = document.createElement('div');
+                    notif.className = 'fixed top-10 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 font-black px-6 py-3 rounded-xl z-[100] shadow-2xl shadow-emerald-500/20';
+                    notif.innerText = this.lang === 'fr' ? 'Merci ! Message envoyé.' : 'شكراً! تم إرسال رسالتك بنجاح.';
+                    document.body.appendChild(notif);
+                    setTimeout(() => notif.remove(), 3000);
+                },
+
+                updateOrder(code, status) {
+                    const order = this.activeOrders.find(o => o.code === code);
+                    if(order) order.status = status;
+                },
+
+                checkoutWhatsApp() {
+                    if(this.cart.length === 0) return;
+                    let msg = `🌸 *Nouvelle Commande SOFTY*\n\n`;
+                    this.cart.forEach((i, idx) => {
+                        msg += `${idx+1}. *${i.name}*\n   _${i.details}_\n   💰 ${i.price} DA\n\n`;
+                    });
+                    msg += `*Total: ${this.cartTotal} DA*`;
+                    
+                    // Simulated WhatsApp redirect
+                    window.open(`https://wa.me/213550000000?text=${encodeURIComponent(msg)}`);
+                    this.cart = [];
+                    this.showCart = false;
+                },
+
+                initAdminChart() {
+                    const ctx = document.getElementById('revenueChart').getContext('2d');
+                    
+                    // Gradient for chart
+                    let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+                    gradient.addColorStop(0, 'rgba(236, 72, 153, 0.5)'); // Pink 500
+                    gradient.addColorStop(1, 'rgba(236, 72, 153, 0)');
+
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: ['11h', '13h', '15h', '18h', '20h', '22h', '23h'],
+                            datasets: [{
+                                data: [12, 45, 20, 65, 110, 85, 30],
+                                borderColor: '#ec4899', // Pink 500
+                                backgroundColor: gradient,
+                                fill: true,
+                                tension: 0.4,
+                                borderWidth: 3,
+                                pointBackgroundColor: '#fff',
+                                pointBorderColor: '#ec4899',
+                                pointBorderWidth: 2,
+                                pointRadius: 4,
+                                pointHoverRadius: 6
+                            }]
+                        },
+                        options: {
+                            maintainAspectRatio: false,
+                            plugins: { 
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: '#020617',
+                                    titleColor: '#f472b6',
+                                    bodyColor: '#fff',
+                                    borderColor: '#ec4899',
+                                    borderWidth: 1,
+                                    padding: 10,
+                                    displayColors: false,
+                                    callbacks: {
+                                        label: function(context) { return context.raw + ' Cmds'; }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: { display: false, min: 0 },
+                                x: { 
+                                    grid: { display: false }, 
+                                    ticks: { color: '#64748b', font: { size: 10, family: 'Plus Jakarta Sans', weight: 'bold' } } 
+                                }
+                            },
+                            interaction: { intersect: false, mode: 'index' }
+                        }
+                    });
+                },
+
+                startClock() {
+                    setInterval(() => {
+                        const now = new Date();
+                        this.currentTime = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+                    }, 1000);
+                }
+            }
+        }
+
+        // Initialize Logic on load
+        window.onload = () => {
+            const app = document.querySelector('[x-data]').__x.$data;
+            app.initAdminChart();
+            app.startClock();
+        }
+    </script>
+</body>
+</html>
